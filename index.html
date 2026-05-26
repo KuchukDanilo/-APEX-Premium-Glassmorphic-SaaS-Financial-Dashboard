@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apex Dashboard — Premium Financial Analytics</title>
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for beautiful icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js for premium dynamic charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="background-decor">
+        <div class="circle circle-1"></div>
+        <div class="circle circle-2"></div>
+        <div class="circle circle-3"></div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast hidden">
+        <i class="fa-solid fa-circle-check toast-icon"></i>
+        <span id="toast-message">Transaction added successfully!</span>
+    </div>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fa-solid fa-bolt-lightning text-accent"></i>
+                <span>Apex</span>
+            </div>
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" data-tab="overview"><i class="fa-solid fa-chart-pie"></i> <span data-i18n="menu_overview">Overview</span></a>
+                <a href="#" class="nav-item" data-tab="wallet"><i class="fa-solid fa-wallet"></i> <span data-i18n="menu_wallet">Cards & Wallet</span></a>
+                <a href="#" class="nav-item" data-tab="analytics"><i class="fa-solid fa-arrow-trend-up"></i> <span data-i18n="menu_analytics">Deep Analytics</span></a>
+                <a href="#" class="nav-item" data-tab="settings"><i class="fa-solid fa-gear"></i> <span data-i18n="menu_settings">Settings</span></a>
+            </nav>
+            <div class="user-profile" id="profile-trigger" title="Click to customize profile">
+                <div class="avatar" id="user-avatar">U</div>
+                <div class="user-info">
+                    <span class="user-name" id="user-name-display">Guest User</span>
+                    <span class="user-status" id="user-status-display">Developer</span>
+                </div>
+                <i class="fa-solid fa-pen profile-edit-indicator"></i>
+            </div>
+        </aside>
+
+        <!-- Main Dashboard Content -->
+        <main class="main-content">
+            <!-- Page 1: Overview -->
+            <div id="tab-overview" class="tab-content active-tab">
+                <!-- Header -->
+                <header class="header">
+                    <div class="welcome-text">
+                        <h1><span data-i18n="welcome_back">Welcome Back</span>, <span id="welcome-name">Guest</span> 👋</h1>
+                        <p data-i18n="welcome_subtitle">Here is your financial status overview for today.</p>
+                    </div>
+                    <div class="header-actions">
+                        <div class="date-badge" id="current-date">May 26, 2026</div>
+                    </div>
+                </header>
+
+                <!-- Cards Grid (Key metrics) -->
+                <section class="metrics-grid">
+                    <!-- Balance Card -->
+                    <div class="glass-card metric-card accent-card">
+                        <div class="card-header">
+                            <span data-i18n="card_total_balance">Total Balance</span>
+                            <div class="card-icon"><i class="fa-solid fa-coins"></i></div>
+                        </div>
+                        <div class="card-value" id="total-balance">$0.00</div>
+                        <div class="card-footer positive">
+                            <i class="fa-solid fa-arrow-trend-up"></i>
+                            <span id="balance-trend" data-i18n="status_static_balance">Static balance</span>
+                        </div>
+                    </div>
+
+                    <!-- Income Card -->
+                    <div class="glass-card metric-card">
+                        <div class="card-header">
+                            <span data-i18n="card_total_income">Total Income</span>
+                            <div class="card-icon success"><i class="fa-solid fa-circle-arrow-down"></i></div>
+                        </div>
+                        <div class="card-value success" id="total-income">$0.00</div>
+                        <div class="card-footer">
+                            <span data-i18n="card_active_streams">Active streams</span>
+                        </div>
+                    </div>
+
+                    <!-- Expenses Card -->
+                    <div class="glass-card metric-card">
+                        <div class="card-header">
+                            <span data-i18n="card_total_expenses">Total Expenses</span>
+                            <div class="card-icon danger"><i class="fa-solid fa-circle-arrow-up"></i></div>
+                        </div>
+                        <div class="card-value danger" id="total-expenses">$0.00</div>
+                        <div class="card-footer">
+                            <span data-i18n="card_managed_efficiently">Managed efficiently</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Analytics and Converter Section -->
+                <section class="layout-grid">
+                    <!-- Analytics Chart -->
+                    <div class="glass-card chart-container">
+                        <div class="section-title">
+                            <h2 data-i18n="chart_title">Analytics Overview</h2>
+                            <div class="chart-legend">
+                                <span class="legend-item"><span class="legend-dot income-dot"></span> <span data-i18n="legend_income">Income</span></span>
+                                <span class="legend-item"><span class="legend-dot expense-dot"></span> <span data-i18n="legend_expenses">Expenses</span></span>
+                            </div>
+                        </div>
+                        <div class="canvas-wrapper">
+                            <canvas id="analyticsChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Quick Converter Widget -->
+                    <div class="glass-card converter-card">
+                        <div class="section-title">
+                            <h2 data-i18n="converter_title">Currency Converter</h2>
+                        </div>
+                        <div class="converter-form">
+                            <div class="input-group">
+                                <label for="amount" data-i18n="converter_label_amount">Amount</label>
+                                <input type="number" id="amount" value="100" min="0">
+                            </div>
+                            <div class="currency-selectors">
+                                <div class="select-wrapper">
+                                    <label for="from-currency" data-i18n="converter_label_from">From</label>
+                                    <select id="from-currency">
+                                        <option value="USD" selected>USD 🇺🇸</option>
+                                        <option value="EUR">EUR 🇪🇺</option>
+                                        <option value="UAH">UAH 🇺🇦</option>
+                                        <option value="GBP">GBP 🇬🇧</option>
+                                    </select>
+                                </div>
+                                <div class="swap-btn" id="swap-currency" title="Swap currencies">
+                                    <i class="fa-solid fa-right-left"></i>
+                                </div>
+                                <div class="select-wrapper">
+                                    <label for="to-currency" data-i18n="converter_label_to">To</label>
+                                    <select id="to-currency">
+                                        <option value="USD">USD 🇺🇸</option>
+                                        <option value="EUR">EUR 🇪🇺</option>
+                                        <option value="UAH" selected>UAH 🇺🇦</option>
+                                        <option value="GBP">GBP 🇬🇧</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="converter-result">
+                                <span id="converted-value">0.00</span>
+                                <span id="converted-symbol">UAH</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Transaction and Add Transaction Section -->
+                <section class="layout-grid bottom-grid">
+                    <!-- Recent Transactions -->
+                    <div class="glass-card transactions-card">
+                        <div class="section-title">
+                            <h2 data-i18n="transactions_title">Recent Transactions</h2>
+                            <button id="clear-all-btn" class="btn-text-danger" title="Clear all transactions"><i class="fa-solid fa-trash-sweep"></i> <span data-i18n="btn_clear_all">Clear All</span></button>
+                        </div>
+                        <div class="transaction-list" id="transaction-list">
+                            <div class="empty-state">
+                                <i class="fa-solid fa-receipt"></i>
+                                <p data-i18n="transactions_empty">No transactions added yet. Start by adding one!</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Add Transaction Form -->
+                    <div class="glass-card add-transaction-card">
+                        <div class="section-title">
+                            <h2 data-i18n="form_title">Add Transaction</h2>
+                        </div>
+                        <form id="transaction-form" class="transaction-form">
+                            <div class="input-group">
+                                <label for="tx-title" data-i18n="form_label_title">Title / Source</label>
+                                <input type="text" id="tx-title" placeholder="Freelance UI Design, Coffee..." required>
+                            </div>
+                            <div class="row-inputs">
+                                <div class="input-group">
+                                    <label for="tx-amount" data-i18n="form_label_amount">Amount ($)</label>
+                                    <input type="number" id="tx-amount" step="0.01" placeholder="50.00" required>
+                                </div>
+                                <div class="input-group">
+                                    <label for="tx-type" data-i18n="form_label_type">Type</label>
+                                    <select id="tx-type">
+                                        <option value="income" class="option-income" data-i18n="option_income">Income</option>
+                                        <option value="expense" class="option-expense" data-i18n="option_expense">Expense</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn-submit">
+                                <i class="fa-solid fa-plus"></i> <span data-i18n="btn_add_transaction">Add Transaction</span>
+                            </button>
+                        </form>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Page 2: Wallet -->
+            <div id="tab-wallet" class="tab-content hidden-tab">
+                <header class="header">
+                    <div class="welcome-text">
+                        <h1 data-i18n="wallet_page_title">Your Premium Cards & Wallet</h1>
+                        <p data-i18n="wallet_page_subtitle">Manage physical and virtual assets seamlessly.</p>
+                    </div>
+                </header>
+                <section class="wallet-grid">
+                    <!-- Virtual Debit Card -->
+                    <div class="glass-card debit-card">
+                        <div class="debit-card-glow"></div>
+                        <div class="card-brand">
+                            <i class="fa-solid fa-bolt-lightning text-accent"></i> APEX
+                        </div>
+                        <div class="card-chip"></div>
+                        <div class="card-number">•••• •••• •••• 8840</div>
+                        <div class="card-details">
+                            <div class="card-holder">
+                                <span class="label" data-i18n="card_holder_label">CARD HOLDER</span>
+                                <span class="val" id="card-holder-name">Guest User</span>
+                            </div>
+                            <div class="card-expiry">
+                                <span class="label" data-i18n="card_expiry_label">EXPIRES</span>
+                                <span class="val">12/30</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Cards analytics / actions -->
+                    <div class="glass-card card-actions-panel">
+                        <h2 data-i18n="actions_title">Quick Actions</h2>
+                        <div class="actions-list">
+                            <button class="action-btn-item" id="btn-add-mock-funds">
+                                <i class="fa-solid fa-circle-dollar-to-slot"></i>
+                                <div>
+                                    <h4 data-i18n="action_topup_title">Top Up Account</h4>
+                                    <p data-i18n="action_topup_desc">Instantly add +$1,000 for presentation</p>
+                                </div>
+                            </button>
+                            <button class="action-btn-item" id="btn-demo-data">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                <div>
+                                    <h4 data-i18n="action_demo_title">Load Sample Data</h4>
+                                    <p data-i18n="action_demo_desc">Fill dashboard with realistic transactions</p>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Page 3: Deep Analytics -->
+            <div id="tab-analytics" class="tab-content hidden-tab">
+                <header class="header">
+                    <div class="welcome-text">
+                        <h1 data-i18n="analytics_page_title">Advanced Insights</h1>
+                        <p data-i18n="analytics_page_subtitle">Analyze your income stream distribution and financial progress.</p>
+                    </div>
+                </header>
+                <div class="layout-grid">
+                    <div class="glass-card">
+                        <h2 data-i18n="chart_secondary_title">Distribution of Operations</h2>
+                        <div class="canvas-wrapper secondary-chart-wrapper">
+                            <canvas id="distributionChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- Custom Piggy Bank Feature -->
+                    <div class="glass-card piggy-bank-card">
+                        <div class="section-title">
+                            <h2 data-i18n="piggy_title">Custom Savings Goal (Piggy Bank)</h2>
+                            <span class="piggy-percentage" id="piggy-percent-badge">0%</span>
+                        </div>
+                        <div class="piggy-content">
+                            <div class="piggy-visual">
+                                <i class="fa-solid fa-piggy-bank text-accent piggy-icon"></i>
+                                <div class="piggy-stats">
+                                    <span class="piggy-label" data-i18n="piggy_saved_label">Saved so far</span>
+                                    <span class="piggy-amount" id="piggy-saved-amount">$0.00</span>
+                                </div>
+                            </div>
+                            <div class="piggy-progress-wrapper">
+                                <div class="piggy-progress-bar">
+                                    <div class="piggy-progress-fill" id="piggy-bar"></div>
+                                </div>
+                                <div class="piggy-limits">
+                                    <span>$0</span>
+                                    <span class="text-accent"><span data-i18n="piggy_goal_label">Goal</span>: $1,500</span>
+                                </div>
+                            </div>
+                            <div class="piggy-actions">
+                                <button class="btn-submit btn-sm" id="btn-save-piggy">
+                                    <i class="fa-solid fa-hand-holding-dollar"></i> <span data-i18n="btn_feed_piggy">Feed Piggy (+$100)</span>
+                                </button>
+                                <button class="btn-text-danger btn-sm" id="btn-reset-piggy" data-i18n="btn_reset_piggy">Reset Piggy</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- NEW: Premium Smart Goal Assistant Feature (Something Creative & High-value) -->
+                <div class="glass-card smart-goal-assistant">
+                    <div class="section-title">
+                        <h2><i class="fa-solid fa-brain text-accent"></i> <span data-i18n="smart_goal_title">AI Smart Financial Goal Assistant</span></h2>
+                    </div>
+                    <div class="goal-assistant-grid">
+                        <div class="goal-input-side">
+                            <div class="input-group">
+                                <label for="target-goal-val" data-i18n="goal_assistant_target_label">What are you saving for? (Target Amount $)</label>
+                                <input type="number" id="target-goal-val" value="5000" min="1">
+                            </div>
+                            <div class="input-group">
+                                <label for="monthly-save-percent" data-i18n="goal_assistant_percent_label">Monthly Savings Allocation (%)</label>
+                                <input type="range" id="monthly-save-percent" min="10" max="90" value="30">
+                                <div class="range-value"><span id="range-value-display">30</span>%</div>
+                            </div>
+                        </div>
+                        <div class="goal-result-side glass-inner-panel">
+                            <h3 data-i18n="goal_assistant_forecast">Predictive Forecast</h3>
+                            <div class="forecast-metric">
+                                <span class="forecast-value" id="forecast-months">0</span>
+                                <span class="forecast-unit" data-i18n="goal_assistant_months">Months</span>
+                            </div>
+                            <p class="forecast-text" id="forecast-explanation">Adjust your balance and savings target to calculate prediction.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Page 4: Settings -->
+            <div id="tab-settings" class="tab-content hidden-tab">
+                <header class="header">
+                    <div class="welcome-text">
+                        <h1 data-i18n="settings_page_title">Profile Settings</h1>
+                        <p data-i18n="settings_page_subtitle">Personalize your experience (saves automatically to your browser).</p>
+                    </div>
+                </header>
+                <div class="glass-card settings-panel">
+                    <form id="settings-form" class="settings-form-content">
+                        <div class="input-group">
+                            <label for="settings-username" data-i18n="settings_label_username">Display Name</label>
+                            <input type="text" id="settings-username" value="Guest User">
+                        </div>
+                        <div class="input-group">
+                            <label for="settings-userstatus" data-i18n="settings_label_subtitle">Your Status / Subtitle</label>
+                            <input type="text" id="settings-userstatus" value="Developer">
+                        </div>
+                        
+                        <!-- Premium Dynamic Theme Selector in Settings -->
+                        <div class="input-group">
+                            <label data-i18n="settings_label_theme">System Theme Design</label>
+                            <div class="theme-selector-wrapper">
+                                <button type="button" class="theme-select-item" id="theme-dark-select" data-val="dark">
+                                    <i class="fa-solid fa-moon"></i> <span data-i18n="theme_dark">Dark Theme</span>
+                                </button>
+                                <button type="button" class="theme-select-item" id="theme-light-select" data-val="light">
+                                    <i class="fa-solid fa-sun"></i> <span data-i18n="theme_light">Light Theme</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- NEW: Elegant Language Clamshell/Accordion Selector (Раскладушка) -->
+                        <div class="input-group">
+                            <label data-i18n="settings_label_language">Dashboard Language</label>
+                            <div class="language-clamshell">
+                                <button type="button" class="clamshell-trigger" id="clamshell-btn">
+                                    <span id="clamshell-current-flag">🇺🇸</span>
+                                    <span id="clamshell-current-name">English (EN)</span>
+                                    <i class="fa-solid fa-caret-down clamshell-arrow"></i>
+                                </button>
+                                <div class="clamshell-content hidden" id="clamshell-content">
+                                    <div class="clamshell-item" data-lang="en">🇺🇸 English (EN)</div>
+                                    <div class="clamshell-item" data-lang="ua">🇺🇦 Українська (UA)</div>
+                                    <div class="clamshell-item" data-lang="ru">🇷🇺 Русский (RU)</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-submit">
+                            <i class="fa-solid fa-circle-check"></i> <span data-i18n="btn_save_settings">Save Personal Settings</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Edit Profile Modal overlay -->
+    <div id="profile-modal" class="modal-overlay hidden">
+        <div class="glass-card modal-content">
+            <div class="modal-header">
+                <h3 data-i18n="modal_title">Edit Profile Info</h3>
+                <button class="close-modal-btn" id="close-modal">&times;</button>
+            </div>
+            <form id="modal-profile-form">
+                <div class="input-group">
+                    <label for="modal-username" data-i18n="modal_label_name">Your Name</label>
+                    <input type="text" id="modal-username" placeholder="Guest User" required>
+                </div>
+                <div class="input-group">
+                    <label for="modal-status" data-i18n="modal_label_role">Your Role</label>
+                    <input type="text" id="modal-status" placeholder="Developer / Freelancer" required>
+                </div>
+                <button type="submit" class="btn-submit" data-i18n="btn_save_profile">Save Profile</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>mit" data-i18n="btn_save_profile">Save Profile</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
